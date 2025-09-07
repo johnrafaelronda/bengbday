@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Celebration</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <body><div class="center-column">
+  <h1 class="birthday-title">Happy Birthday!</h1>
+  <div id="countdown" style="font-size:2em; margin: 20px 0; text-align:center; color: aliceblue;"></div>
+<canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;display:none;z-index:9999;"></canvas>
+  <div class="carousel-container">
+    <div id="carousel-media">
+      <img id="carousel-img" src="earl1.jpg" alt="Birthday Celebration" style="display:block;">
+      <video id="carousel-video" src="" controls style="display:none; width:350px; height:350px; border-radius:15px;"></video>
+    </div>
+    <audio id="bg-music" src="Download (1) (online-audio-converter.com).mp3" autoplay loop></audio>
+  </div>
+  </div>
+</div>
+  
+</body>
+    <script>
+const countdownElem = document.getElementById('countdown');
+const confettiCanvas = document.getElementById('confetti-canvas');
+const targetDate = new Date('2025-09-08T00:00:00');
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = targetDate - now;
+  if (diff <= 0) {
+    countdownElem.textContent = "It's time! 🎉";
+    launchConfetti();
+    return;
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / (1000 * 60)) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+  countdownElem.textContent = 
+    `${days}d ${hours}h ${minutes}m ${seconds}s left`;
+  setTimeout(updateCountdown, 1000);
+}
+updateCountdown();
+
+function launchConfetti() {
+  confettiCanvas.style.display = 'block';
+  const ctx = confettiCanvas.getContext('2d');
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  const confetti = [];
+  for (let i = 0; i < 150; i++) {
+    confetti.push({
+      x: Math.random() * confettiCanvas.width,
+      y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * 50 + 50,
+      color: `hsl(${Math.random()*360},100%,50%)`,
+      tilt: Math.random() * 10 - 10
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    confetti.forEach(c => {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r, 0, 2 * Math.PI);
+      ctx.fillStyle = c.color;
+      ctx.fill();
+    });
+    update();
+  }
+  function update() {
+    confetti.forEach(c => {
+      c.y += Math.cos(c.d) + 2 + c.r/2;
+      c.x += Math.sin(c.d);
+      if (c.y > confettiCanvas.height) {
+        c.y = -10;
+        c.x = Math.random() * confettiCanvas.width;
+      }
+    });
+  }
+  let frame = 0;
+  function animate() {
+    draw();
+    frame++;
+    if (frame < 300) requestAnimationFrame(animate);
+    else confettiCanvas.style.display = 'none';
+  }
+  animate();
+}
+        const items = [
+    { type: 'img', src: 'earl1.jpg' },
+    { type: 'img', src: 'earl2.jpg' },
+    { type: 'img', src: 'earl3.jpg' },
+    { type: 'img', src: 'earl4.jpg' },
+    { type: 'video',src: 'earl5.mp4'},
+    { type: 'img', src: 'earl6.jpg' },
+    { type: 'img', src: 'earl7.jpg' },
+    { type: 'img', src: 'earl8.jpg' },
+    { type: 'img', src: 'earl9.jpg' },
+    { type: 'img', src: 'earl10.jpg' },
+    { type: 'img', src: 'earl11.jpg' },
+    { type: 'img', src: 'earl12.jpg' },
+    { type: 'video',src: 'earl13.mp4'},
+    { type: 'img', src: 'earl14.jpg' },
+    ];
+
+
+
+let current = 0;
+const img = document.getElementById('carousel-img');
+const video = document.getElementById('carousel-video');
+
+function showItem(index) {
+  if (items[index].type === 'img') {
+    img.src = items[index].src;
+    img.style.display = 'block';
+    video.style.display = 'none';
+    video.pause();
+  } else if (items[index].type === 'video') {
+    video.src = items[index].src;
+    video.style.display = 'block';
+    img.style.display = 'none';
+    video.load();
+    video.play();
+  }
+}
+
+function getDuration(index) {
+  if (items[index].type === 'video') {
+    if (items[index].src === 'earl5.mp4') return 7000;
+    if (items[index].src === 'earl13.mp4') return 10000;
+    return 10000;
+  }
+  return 2000;
+}
+
+function startSlideshow() {
+  showItem(current);
+  setTimeout(() => {
+    current = (current + 1) % items.length;
+    startSlideshow();
+  }, getDuration(current));
+}
+
+startSlideshow();
+    </script>
+</body>
+</html>
